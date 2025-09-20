@@ -52,12 +52,11 @@
 //   );
 // }
 
-
-import type { FirebaseApp } from 'firebase/app';
-
-import { useAuth } from './features/auth/useAuth/useAuth';
 import { useSelector } from 'react-redux';
+import type { FirebaseApp } from 'firebase/app';
+import { useAuth } from './features/auth/useAuth/useAuth';
 import { selectUser } from './features/auth/model/selectors';
+import ChatLayout from './features/chat/ChatLayout';
 import { AuthWidget } from './widgets/AuthWidget/AuthWidget';
 import { MessengerLayout } from './features/chat/TestChat';
 
@@ -72,16 +71,11 @@ export default function App({ firebaseApp }: IAppProps) {
   return (
     <div className="flex flex-col items-center justify-center w-full h-full p-4">
       {user ? (
-        <>
-          <p className="mb-2 text-white">Signed in as {user.email}, id: {user.uid}</p>
-          <button
-            onClick={handleSignOut}
-            className="mb-4 px-4 py-2 bg-red-600 text-white rounded"
-          >
-            Sign out
-          </button>
-          <MessengerLayout currentUser={user} />
-        </>
+        <ChatLayout>
+          <div>ewfweewf</div>
+        </ChatLayout>
+
+        // <MessengerLayout currentUser={user}/>
       ) : (
         <AuthWidget onLogin={handleGoogleSignIn} />
       )}

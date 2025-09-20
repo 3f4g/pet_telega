@@ -36,4 +36,4 @@ export const authSlice = createSlice({
 });
 
 // export const { setAuth } = authSlice.actions;
-export const authReducer = authSlice.reducer;
+export default authSlice.reducer;

@@ -39,10 +39,7 @@ export const MessengerLayout = ({ currentUser }: Props) => {
     setText,
   } = useChat();
 
-  console.log('cover', messages);
   
-
-
   return (
     <div className="flex h-[90vh] w-full border rounded overflow-hidden">
       {/* Sidebar */}
