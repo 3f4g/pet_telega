@@ -10,24 +10,23 @@ import UserProfile from '@/components/ui/user-profile';
 import { useChat } from '../../hooks/useChat';
 import { ChatCard } from '../ChatCard/ChatCard';
 import { useCallback } from 'react';
+import { useSelector } from 'react-redux';
+// import { selectAllComversations } from '../../store/selectors/selectors';
+import { selectAllConversations } from '../../store/selectors/selectors';
+import { useDispatch } from 'react-redux';
+import type { AppDispatch } from '@/app/providers/store/store';
+import { setActiveConversation } from '../../store/slices/chatSlice';
 
 export function AppSidebar() {
-  const {
-    messages,
-    conversations,
-    allMessages,
-    activeConversation,
-    text,
-    // handleSend,
-    handleStartChat,
-    setActiveConversation,
-    setText,
-  } = useChat();
+  const dispatch = useDispatch<AppDispatch>();
 
-  // console.log('mess', allMessages);
+  const conversations = useSelector(selectAllConversations);
 
   const handleChatClick = useCallback((chatId: string) => {
-    setActiveConversation(chatId);
+
+    console.log('chatId', chatId);
+    
+    dispatch(setActiveConversation(chatId));
   }, []);
 
   return (
@@ -44,25 +43,6 @@ export function AppSidebar() {
               conversationId={conversation}
             />
           ))}
-
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
-          <div className="flex h-14 border-1 mb-1.5 bg-amber-300">wefewf</div>
         </SidebarGroup>
         <SidebarGroup />
       </SidebarContent>

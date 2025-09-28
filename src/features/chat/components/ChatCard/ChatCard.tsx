@@ -6,6 +6,8 @@ interface IChatCardProps {
 export function ChatCard(props: IChatCardProps) {
   const { handleChatClick, conversationId } = props;
 
+  
+
   return (
     <div
       className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 transition-colors cursor-pointer border-b"

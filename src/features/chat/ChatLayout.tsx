@@ -2,7 +2,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './components/Sidebar/Sidebar';
 import { useChat } from './hooks/useChat';
 import { useSelector } from 'react-redux';
-import { selectAllMessages } from './store/selectors/selectors';
+import { selectActiveConversation, selectAllMessages } from './store/selectors/selectors';
 
 export default function ChatLayout({ children }: { children: React.ReactNode }) {
   const {
@@ -17,9 +17,14 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
     // setText,
   } = useChat();
 
-  const allMessages = useSelector(selectAllMessages)
+  // const allMessages = useSelector(selectAllMessages)
 
-  console.log('allMessages', allMessages);
+  // console.log('allMessages', allMessages);
+
+  const activeComversation = useSelector(selectActiveConversation)
+
+  console.log('activeComversation', activeComversation);
+  
   
 
   return (
