@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  addDoc,
   collection,
-  query,
-  where,
+  doc,
+  getDoc,
   onSnapshot,
   orderBy,
-  addDoc,
+  query,
   serverTimestamp,
-  doc,
   setDoc,
-  getDoc,
+  where,
 } from 'firebase/firestore';
 import { useSelector } from 'react-redux';
+
 import { selectUser } from '@/features/auth/model/selectors';
 // import type { Message } from '@prisma/client';
+import type { UserId } from '@/entities/member/types';
+import { useProfilesMap } from '@/entities/user/hooks/useProfilesMap';
 import { db } from '@/firebase';
 
 interface Message {
@@ -83,6 +86,17 @@ export function useChat() {
 
   const messages = activeConversation ? allMessages[activeConversation] || [] : [];
 
+  // Compute peerIds for all conversations (convId = "uidA_uidB")
+  const peerIds: UserId[] = conversations
+    .map((convId) => {
+      const [a, b] = convId.split('_');
+      return a === currentUser.uid ? b : a;
+    })
+    .filter(Boolean);
+
+  // Subscribe to all peer profiles in one hook
+  const profilesMap = useProfilesMap(peerIds);
+
   const handleSend = async () => {
     if (!text.trim() || !activeConversation) return;
 
@@ -111,9 +125,25 @@ export function useChat() {
     setActiveConversation(convId);
   };
 
+  // Helper for UI list: enrich conversations with peer profile
+  const conversationsForUI = conversations.map((convId) => {
+    const [a, b] = convId.split('_');
+    const peerId = a === currentUser.uid ? b : a;
+    const profile = peerId ? profilesMap[peerId] : undefined;
+    return {
+      id: convId,
+      peerId,
+      displayName: profile?.displayName ?? peerId, // fallback to uid
+      photoURL: profile?.photoURL ?? null,
+      // Optional: preview last message
+      lastMessage: (allMessages[convId] ?? []).slice(-1)[0],
+    };
+  });
+
   return {
     messages,
     conversations,
+    conversationsForUI,
     allMessages,
     activeConversation,
     text,

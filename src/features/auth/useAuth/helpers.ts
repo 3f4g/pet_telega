@@ -13,6 +13,6 @@ export function extractUserData(data: User) {
     members: [],
     channels: [],
   };
-  
+
   return user;
 }
