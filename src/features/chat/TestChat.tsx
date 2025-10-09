@@ -6,18 +6,10 @@ interface Props {
   currentUser: User;
 }
 
-interface Message {
-  id: string;
-  userId: string;
-  text: string;
-  createdAt: any;
-}
-
 export const MessengerLayout = ({ currentUser }: Props) => {
   const {
     messages,
-    conversations,
-    allMessages,
+    conversationsForUI,
     activeConversation,
     text,
     handleSend,
@@ -25,33 +17,61 @@ export const MessengerLayout = ({ currentUser }: Props) => {
     setActiveConversation,
     setText,
   } = useChat();
+  console.log(conversationsForUI);
 
-  console.log('cover', messages);
+  // Helper to render fallback avatar initials
+  const getInitials = (name?: string | null, uid?: string) => {
+    // NOTE: safe initials based on displayName (or uid fallback)
+    const src = (name && name.trim()) || uid || '';
+    const parts = src.split(' ');
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return src.slice(0, 2).toUpperCase();
+  };
+
+  // Avatar component with image fallback to initials
+  const Avatar: React.FC<{ photoURL?: string | null; initials: string }> = ({
+    photoURL,
+    initials,
+  }) => {
+    // NOTE: sized 40x40 with rounded full and subtle shadow
+    return (
+      <div className="h-10 w-10 rounded-full overflow-hidden bg-gray-700 text-white flex items-center justify-center shadow">
+        {photoURL ? (
+          <img src={photoURL} className="h-full w-full object-cover" />
+        ) : (
+          <span className="text-sm font-semibold">{initials}</span>
+        )}
+      </div>
+    );
+  };
 
   return (
-    <div className="flex h-[90vh] w-full border rounded overflow-hidden">
+    <div className="flex h-[90vh] w-full border rounded overflow-hidden bg-background text-foreground">
       {/* Sidebar */}
-      <div className="w-1/3 border-r bg-gray-100 p-2 overflow-y-auto">
-        <h2 className="text-lg font-semibold mb-2">Чаты</h2>
-        {conversations &&
-          conversations.map((convId) => {
-            const otherUser = convId.split('_').find((id) => id !== currentUser.uid) || 'Unknown';
-
-            const lastMsg = allMessages[convId]?.slice(-1)[0];
-
+      <div className="w-1/3 border-r bg-card p-2 overflow-y-auto">
+        <h2 className="text-lg font-semibold mb-2 px-2">Чаты</h2>
+        {conversationsForUI &&
+          conversationsForUI.map((c) => {
+            const isActive = c.id === activeConversation;
+            const lastMsg = c.lastMessage?.text ?? '…';
+            const initials = getInitials(c.displayName, c.peerId);
             return (
-              <div
-                key={convId}
-                onClick={() => setActiveConversation(convId)}
-                className={`p-2 rounded cursor-pointer mb-1 ${
-                  convId === activeConversation ? 'bg-blue-200' : 'hover:bg-gray-200'
-                }`}
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setActiveConversation(c.id)}
+                className={[
+                  'w-full flex items-center gap-3 px-3 py-2 rounded-md mb-1 transition',
+                  isActive ? 'bg-primary/10' : 'hover:bg-muted',
+                  'text-left',
+                ].join(' ')}
               >
-                <div className="font-medium">{otherUser}</div>
-                <div className="text-sm text-gray-600 truncate">
-                  {lastMsg ? lastMsg.text : '...'}
+                <Avatar photoURL={c.photoURL ?? undefined} initials={initials} />
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium truncate">{c.displayName}</div>
+                  <div className="text-sm text-muted-foreground truncate">{lastMsg}</div>
                 </div>
-              </div>
+              </button>
             );
           })}
 
@@ -79,7 +99,16 @@ export const MessengerLayout = ({ currentUser }: Props) => {
               key={msg.id}
               className={`mb-2 ${msg.userId === currentUser.uid ? 'text-right' : 'text-left'}`}
             >
-              <span className="inline-block px-3 py-1 bg-white rounded shadow-sm">{msg.text}</span>
+              <span
+                className={[
+                  'inline-block px-3 py-1 rounded shadow-sm max-w-[70%] break-words',
+                  msg.userId === currentUser.uid
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card text-foreground',
+                ].join(' ')}
+              >
+                {msg.text}
+              </span>
             </div>
           ))}
         </div>
