@@ -59,6 +59,7 @@ import { selectUser } from './features/auth/model/selectors';
 import ChatLayout from './features/chat/ChatLayout';
 import { AuthWidget } from './widgets/AuthWidget/AuthWidget';
 import { MessengerLayout } from './features/chat/TestChat';
+import { Conversation1 } from './features/chat/components/Conversation/Conversation';
 
 interface IAppProps {
   firebaseApp: FirebaseApp;
@@ -72,7 +73,9 @@ export default function App({ firebaseApp }: IAppProps) {
     <div className="flex flex-col items-center justify-center w-full h-full p-4">
       {user ? (
         <ChatLayout>
-          <div>ewfweewf</div>
+          {/* <div>ewfweewf</div> */}
+
+          <Conversation1/>
         </ChatLayout>
 
         // <MessengerLayout currentUser={user}/>
